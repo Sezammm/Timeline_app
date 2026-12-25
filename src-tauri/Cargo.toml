@@ -1,8 +1,8 @@
 [package]
 name = "timeline-app"
-version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
+version = "1.0.0"
+description = "KIS Update Timeline"
+authors = ["Sezammm"]
 edition = "2021"
 
 [lib]

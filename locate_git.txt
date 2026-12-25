@@ -31,3 +31,7 @@ npm run tauri dev
 git add . && git commit -m "update v.1" && git push
 
 cd C:\Users\Seez\timeline-app\
+
+
+New Tree (Full_Tree.txt in directory):
+Set-Location "C:\Users\Seez\timeline-app"; tree.com /F /A | Out-File -FilePath ".\Full_Tree.txt" -Encoding utf8

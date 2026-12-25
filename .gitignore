@@ -45,3 +45,9 @@ build/
 
 # Optional
 *.tmp
+
+# Local backups and generated files
+*.bak
+/Full_Tree.txt
+/Tree_for_AI.txt
+/KIS-Timeline-v2.exe
