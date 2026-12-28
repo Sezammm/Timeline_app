@@ -1,90 +1,66 @@
 # KIS Update Timeline
 
-A compact Windows desktop widget that shows when each stage of a Kaspersky antivirus database update is scheduled to run across two sites, Ulan-Ude and New York City.
+A Windows desktop widget for following a daily antivirus database distribution schedule across Ulan-Ude and New York. One executable covers both standard and daylight saving time.
 
-**Version 1.0** · Windows · Tauri 2 · Rust · HTML, CSS and JavaScript
+[Download v2.0.0](https://github.com/Sezammm/Timeline_app/releases/tag/v2.0.0) · [Release notes](docs/releases/v2.0.0.md) · [Original seasonal editions](https://github.com/Sezammm/Timeline_app/releases/tag/v1.0.0)
 
-![Winter schedule with the 13:30 New York archive check highlighted in yellow](docs/images/timeline-winter.webp)
+![KIS Timeline showing the 12:20 archive check in New York and two estimated Debian transfer times](docs/images/timeline-v2.webp)
 
-In the screenshot, the New York job is scheduled to check for `bases.zip` at 13:30. If the archive is missing, the job downloads it before the 14:00 cleanup and 14:10 extraction.
+At 12:20 in this example, the yellow row marks the scheduled ZIP check. The two teal rows show estimated transfer times if a fresh database is available on the first attempt. The widget uses the local clock and a built-in schedule. It never connects to servers or verifies job completion.
 
-## Reading the timeline
+## Using the widget
 
-- **Orange** marks tasks on the Ulan-Ude host (`UUde`). **Blue** marks tasks on the New York host (`NYC`).
-- **Yellow** marks the current time slot. The widget reads the Windows clock every five seconds. A highlighted row does not confirm that a job started or succeeded.
-- Scroll the mouse wheel over the widget to adjust background opacity. Drag a window edge to resize it.
+1. Download `KIS-Timeline-v2.0.0.exe` from the release assets. The application was tested on Windows 11 Pro x64 with WebView2. The interface is in Russian.
+2. Select **Нью-Йорк** (New York), **Улан-Удэ** (Ulan-Ude) or **UTC**. The schedule, estimates and countdown update together.
+3. Select any row for timing and workflow details. **Справка о проверках** explains background checks performed by the external automation.
+4. Use the mouse wheel over the header to change background transparency. The window remembers its size and position. The widget also retains the selected time zone and transparency.
+5. Close the window to hide it in the system tray. Left-click the tray icon to restore it or choose **Выход** to quit.
 
-The interface uses Russian task descriptions. The widget runs locally. Separate automation scripts handle downloads, file transfers, cleanup and notifications.
+## How to read the schedule
 
-## Original update schedule
+The 13 rows combine 11 scheduled entries and two estimates. Times below are in New York. The download starts at 22:00 in Ulan-Ude throughout the year.
 
-Both columns show **New York local time**. The two presets account for the seasonal change in New York while Ulan-Ude stays on UTC+8 year-round.
-
-| Winter (EST) | Summer (EDT) | Host | Scheduled action |
+| Standard time | Daylight time | Host | Scheduled activity |
 |---|---|---|---|
-| 10:00 | 11:00 | UUde | Start downloading antivirus databases. |
-| 10:50 | 11:50 | UUde | Alert via Pushbullet or Telegram if files remain in `Temp`. |
-| 11:15 | 12:15 | UUde | Retry the download through the CLI if `Bases` is empty. |
-| 12:00 | 13:00 | UUde | Package the databases, distribute archive copies and remove old files. |
-| 12:40 | 13:40 | UUde | Upload `bases.zip` to the FTP host. |
-| 13:30 | 14:30 | NYC | Download the archive if it is missing locally. |
-| 14:00 | 15:00 | NYC | Clear `C:\KISbases\Out`. |
-| 14:10 | 15:10 | NYC | Extract the new databases into `C:\KISbases\Out`. |
+| 09:00 | 10:00 | Win7 | Kaspersky Update Utility starts the download. |
+| 10:50 | 11:50 | Win7 | Check for files left in the temporary directory. |
+| 11:15 | 12:15 | Win7 | Retry via CLI if the database directory is empty. |
+| 12:00 | 13:00 | Win7 | Package the databases for MEGA and Vultr. |
+| 12:20 | 13:20 | Win7 | Start ZIP checks and send a report to Vultr. Checks repeat every 15 minutes within a 9.5-hour window. |
+| 13:00 | 14:00 | Win7 | Send the archive to Vultr over SFTP if needed. |
+| 14:15–18:15 | 15:15–19:15 | Debian | Check MEGA and Vultr hourly, up to five scheduled runs each day. |
 
-## Run on Windows
+### When the database changes
 
-Install Git, Node.js with npm, Rust with the MSVC toolchain, Microsoft C++ Build Tools with the Windows SDK, and the WebView2 runtime. See the [Tauri setup guide for Windows](https://v2.tauri.app/start/prerequisites/).
+Debian prepares and verifies a new release outside `Out`. It moves the old directories to `Previous`, waits for Syncthing to confirm an empty local index, then waits another ten minutes before moving the new directories from `Stage` into `Out`. A final check against `LastGood` precedes removal of `Previous`.
 
-Clone the repository and install the dependencies in PowerShell.
+The widget estimates these moves at about 11 and 21 minutes after the first scheduled check. A later successful check shifts both times. Select either teal row for all five estimates. Unchanged databases skip the replacement.
+
+## Verify the downloaded executable
+
+In the download directory, run the following in PowerShell and compare the result with `SHA256SUMS.txt` from the same release.
 
 ```powershell
-git clone https://github.com/Sezammm/Timeline_app.git
+Get-FileHash -LiteralPath .\KIS-Timeline-v2.0.0.exe -Algorithm SHA256
+```
+
+## Build on Windows
+
+Use Git, Node.js 24 with npm, stable Rust with the MSVC toolchain, the Windows SDK, Microsoft C++ Build Tools and WebView2. See the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
+
+```powershell
+git clone --branch v2.0.0 https://github.com/Sezammm/Timeline_app.git
 Set-Location Timeline_app
 npm.cmd ci
+node .\scripts\Build-KIS-v2.cjs
 ```
 
-### Automated build for both editions
-
-The repository includes a Node.js build script that generates both seasonal Windows executables from the same interface.
-
-Run the following command from the repository root after installing the dependencies.
+The script runs the local Tauri CLI, prints the executable path and calculates its SHA-256. It leaves release assets untouched. By default, compilation uses `src-tauri/target`. To put build outputs and temporary files on a separate drive, pass a directory as an argument.
 
 ```powershell
-node .\scripts\Build-KIS-v1.cjs
+node .\scripts\Build-KIS-v2.cjs "E:\GitHub\Timeline-app\Builds\version-2.0"
 ```
 
-The script performs the following operations.
+For a development preview run `npm.cmd run tauri dev`. The active interface and UTC schedule live in `src/index.html`. Window settings live in `src-tauri/tauri.conf.json` and tray behavior in `src-tauri/src/main.rs`. For the historical build script and seasonal presets, use the [v1.0.0 source tree](https://github.com/Sezammm/Timeline_app/tree/v1.0.0).
 
-- Validates application versions and seasonal schedules.
-- Creates an isolated temporary build directory.
-- Builds the summer and winter editions using Tauri.
-- Preserves the original source files.
-- Generates SHA-256 checksums for both executables.
-
-The output directory is displayed when the build completes.
-
-### Release files
-
-| File | Description |
-|---|---|
-| KIS-Timeline-v1.0.0-Summer.exe | New York daylight saving time schedule |
-| KIS-Timeline-v1.0.0-Winter.exe | New York standard time schedule |
-| SHA256SUMS.txt | SHA-256 checksums for release verification |
-
-[Download version 1.0.0](https://github.com/Sezammm/Timeline_app/releases/tag/v1.0.0)
-
-### Development preview
-
-```powershell
-npm.cmd run tauri dev
-```
-
-Version 1.0 uses separate seasonal schedules. Select the appropriate executable for New York local time.
-
-## Customize the schedule
-
-Edit the `events` array in the relevant seasonal HTML file. Each entry contains a 24-hour time, a host label and a task description. Keep the entries in chronological order. If you change the summer schedule, update `src/index.html` to match it. The automated build expects eight entries and a one-hour seasonal difference.
-
----
-
-Developed by [Sezammm](https://github.com/Sezammm).
+Maintained by [Sezammm](https://github.com/Sezammm).
