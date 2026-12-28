@@ -1,247 +1,157 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-<meta charset="UTF-8">
-<title>KIS update Automation by Sezam</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KIS update timeline by Sezam © 2026 ver.2</title>
 <style>
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: transparent;
-  }
-
-  body {
-    background: rgba(8, 12, 20, 0.40);
-    font-family: Arial, sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    color: white;
-  }
-
-  .widget {
-    width: calc(100% - 2px);
-    box-sizing: border-box;
-    margin-top: 1px;
-    padding: 10px;
-    border-radius: 7px;
-    background: rgba(12, 18, 28, 0);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    user-select: none;
-  }
-
-  .inner {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px 10px 10px 5px;
-    border-radius: 6px;
-    background: rgba(10, 10, 10, 0.72);
-  }
-
-  .row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 30px;
-    margin: 5px 0;
-    font-size: 16px;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-
-  .time {
-    width: 46px;
-    min-width: 46px;
-    text-align: left;
-    font-weight: 700;
-    color: #f5f5f5;
-  }
-
-  .label {
-    min-width: 42px;
-    font-weight: 750;
-    margin-left: -2px;
-  }
-
-  .label.uude { color: #ff9f43; }
-  .label.nyc  { color: #8fd3ff; }
-
-  .text {
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .row.uude .text { color: #ffb067; }
-  .row.nyc .text  { color: #a9ddff; }
-
-  .row.done { opacity: 0.42; }
-  .row.future { opacity: 0.82; }
-
-  .row.current {
-    opacity: 1;
-  }
-
-  .row.current .time,
-  .row.current .label,
-  .row.current .text {
-    color: #ffe92e !important;
-    font-weight: 700;
-  }
-
-  .footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-top: 8px;
-  }
-
-  .hint {
-    margin: 0;
-    font-size: 12px;
-    line-height: 1;
-    color: rgba(255, 255, 255, 0.33);
-  }
-
-  .version {
-    margin: 0;
-    font-size: 12px;
-    line-height: 1;
-    color: rgba(255, 255, 255, 0.25);
-    white-space: nowrap;
-  }
+*{box-sizing:border-box}
+body{margin:0;color:#e9eff9;font:14px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{background:rgba(13,21,35,var(--alpha,.97));height:100dvh;display:flex;flex-direction:column;padding:0 18px}
+header,footer,nav,.bar{display:flex;align-items:center;gap:10px}
+header{padding:16px 0 12px}
+h1{font-size:19px;margin:0;letter-spacing:-.5px}
+svg{color:#73e3ca}
+nav{margin-left:auto;gap:2px;background:#09121f;border-radius:8px;padding:3px}
+button{font:inherit;color:#acbbd0;background:none;border:0;cursor:pointer;border-radius:6px;padding:6px 10px}
+button:hover,button[aria-pressed=true]{color:white;background:#293c54}
+.bar{background:#ffda6310;color:#ffe179;border:1px solid #ffda6333;padding:10px 12px;border-radius:9px;flex-wrap:wrap}
+#count{margin-left:auto;font-weight:600}
+section{min-height:0;overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#42546b transparent}
+.row{display:grid;grid-template-columns:60px 20px 80px 1fr auto;align-items:center;width:100%;text-align:left;min-height:35px;padding:5px 9px;color:#dae4f4;position:relative;overflow-wrap:anywhere}
+.row:before{content:"";position:absolute;left:73px;top:0;bottom:0;width:1px;background:#425169}
+.row:first-child:before{top:50%}.row:last-child:before{bottom:50%}
+i{width:9px;height:9px;border-radius:50%;background:currentColor;z-index:1;box-shadow:0 0 0 3px #111d30}
+.row b,i{color:#8dc7ff}.win b,.win i{color:#ffb980}.report b,.report i{color:#70dfc3}
+.past{opacity:.68}.next,.next:hover{background:#ffda6314;color:#ffe179;font-weight:600}
+.next i,.next b{color:inherit}
+small{color:#a7b7cd;font-size:12px}
+#date{padding:12px 9px 6px;color:#abbaD1;font-size:12px}
+footer{border-top:1px solid #334157;justify-content:space-between;padding:8px 0;flex-wrap:wrap}
+footer button{padding:4px;color:#83dfd0}
+dialog{background:#172438;color:#eaf2ff;border:1px solid #40536d;border-radius:14px;width:min(530px,94vw);max-height:90vh;overflow:auto;padding:20px;line-height:1.55}
+dialog::backdrop{background:#060911ac}
+#infoBody{white-space:pre-line;overflow-wrap:anywhere;color:#d7e4f4}
+dialog h2{color:#84e3cc}
+dialog button{background:#304661;float:right}
+h2{font-size:17px;margin:0}
+@media(max-height:490px){header{padding:5px 0}.row{min-height:26px;padding-block:3px}.bar{padding:5px}footer{padding:3px 0}#date{padding-top:5px}}
+@media(max-width:590px){header{flex-wrap:wrap}nav{margin:0}main{padding:0 8px}.row{grid-template-columns:52px 15px 61px 1fr;font-size:13px}.row:before{left:65px}.row small{grid-column:4}button{padding:5px}footer{gap:3px}}
+.row.transfer{color:#84e3cc;background:#57ccb00c;border-radius:0}
+.transfer b,.transfer i{color:#84e3cc}
+#notes{margin:7px 0 0;border-top:1px solid #34445a;padding:10px 9px 9px;display:grid;gap:5px;color:#bbc9da;font-size:12px;line-height:1.45}
+#notes p{margin:0;display:grid;grid-template-columns:60px minmax(0,1fr)}
+#notes b{color:#84e3cc;font-weight:600}
+@media(max-width:590px){#notes p{grid-template-columns:52px minmax(0,1fr)}}
+.transfer strong{font-size:13px;white-space:nowrap}
+.transfer:hover{background:#213b42}
+@media(min-height:550px) and (max-height:710px){.row{min-height:30px;padding-block:3px}}
+#notes time{white-space:nowrap;color:#84e3cc;font-weight:600}
 </style>
-</head>
-<body>
-
-<div class="widget" id="widget">
-  <div class="inner" id="inner">
-    <div id="list"></div>
-  </div>
-
-  <div class="footer">
-    <div class="hint" id="hint">Колесо мыши: прозрачность 70%</div>
-    <div class="version" id="version">ver. 1.0</div>
-  </div>
-</div>
-
+<main>
+<header><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="14" cy="14" r="12"/><path d="M14 6v8l6 3"/></svg><h1>KIS Timeline</h1><strong id="clock"></strong><nav aria-label="Часовой пояс"></nav></header>
+<div class="bar"><strong id="up"></strong><span id="count"></span></div>
+<section><div id="date"></div><div id="list"></div>
+<aside id="notes" aria-label="Смена баз при обнаружении обновления">
+<p><b>Шаг 1</b><span>После распаковки и проверки нового выпуска Debian переносит старые базы в Previous <time id="stepTime1"></time></span></p>
+<p><b>Шаг 2</b><span>Через 10 минут после подтверждения пустого индекса Syncthing Debian переносит новые базы в Out <time id="stepTime2"></time></span></p>
+</aside>
+</section>
+<footer><small id="hint"></small><button id="timers" aria-haspopup="dialog">Справка о проверках</button><small>План · без телеметрии</small></footer>
+</main>
+<dialog aria-labelledby="infoTitle"><h2 id="infoTitle"></h2><p id="infoBody"></p><form method="dialog"><button>Закрыть</button></form></dialog>
 <script>
-const events = [
-  { time: "11:00", place: "UUde", text: "Скачивание антивирусных баз" },
-  { time: "11:50", place: "UUde", text: "D:\\KISbases\\Temp - папка не пуста - Pushbullet/Telegram" },
-  { time: "12:15", place: "UUde", text: "D:\\KISbases\\Bases - папка пуста - закачка баз с помощью CLI" },
-  { time: "13:00", place: "UUde", text: "Архивация, перенос архива по папкам, удаление старых баз" },
-  { time: "13:40", place: "UUde", text: "Upload bases.zip на хостинг SZAM.RU (FTP)" },
-  { time: "14:30", place: "NYC",  text: "Bases.zip - есть - do nothing or download from SZAM.RU (FTP)" },
-  { time: "15:00", place: "NYC",  text: "C:\\KISbases\\Out - удаляет содержимое" },
-  { time: "15:10", place: "NYC",  text: "Распаковывает bases.zip и переносит в C:\\KISbases\\Out" }
+'use strict';
+const $=s=>document.querySelector(s);
+const zones={'Нью-Йорк':'America/New_York','Улан-Удэ':'Asia/Irkutsk',UTC:'UTC'};
+const day=86400000;
+const pipeline='Debian сравнивает даты и содержимое баз из MEGA и Vultr с текущим комплектом. Если найден свежий подходящий архив, Debian распаковывает и проверяет его вне Out. Две зелёные строки под первой проверкой относятся ко всем пяти запускам. При неизменных базах или отсутствии подходящего выпуска Out сохраняется.';
+const events=[
+ ['14:00','Win7','Скачивание антивирусных баз Kaspersky','Скачивание запускает сама Kaspersky Update Utility ежедневно в 22:00 по Улан-Удэ.'],
+ ['15:50','Win7','D:\\KISbases\\Temp - не пуста - Pushbullet/Telegram','Проверка оставшихся файлов в Temp. Задача 1_KIS Temp ERROR.'],
+ ['16:15','Win7','Обновление через CLI, если Bases пуста','Резервное скачивание баз. Задача 2_KIS CLI update.'],
+ ['17:00','Win7','Упаковка ZIP и копии для MEGA и Vultr','WinRAR создаёт копии для двух путей доставки. Задача 3_KIS bases move.'],
+ ['17:20','Win7','Проверка готовности архива bases2.zip','KIS Archive Report запускается каждые 15 минут в течение 9 ч 30 мин. На шкале показан первый запуск. Нужен непустой ZIP за сегодня по Улан-Удэ, который не менялся минимум 2 минуты. Win7 вычисляет SHA-256, тестирует ZIP через WinRAR и передаёт по SFTP на Vultr только отчёт с датой, размером и хешем. После успеха файл с тем же размером и временем изменения повторно не тестируется. Сам ZIP отправляет отдельная задача.','каждые 15 мин'],
+ ['18:00','Win7','Отправка на Vultr VPS по SFTP','Передача ZIP через WinSCP и Tailscale. Если выпуск уже опубликован и не изменился, отправка пропускается. Лимит 7 часов, до двух перезапусков через 30 минут. Публикация на Vultr выполняется отдельным таймером.'],
+ ...[19,20,21,22,23].map((h,i)=>[h+':15','Debian',i===0?'Первая проверка свежести баз в MEGA и на Vultr':i===4?'Последняя проверка этого цикла':'Повторная проверка свежести баз',pipeline+' После пятого запуска следующий плановый старт Debian в 19:15 UTC на следующий день.',(i+1)+' / 5'])
 ];
-
-const widget = document.getElementById("widget");
-const inner = document.getElementById("inner");
-const list = document.getElementById("list");
-const hint = document.getElementById("hint");
-
-let opacity = 0.70;
-const minOpacity = 0.00;
-const maxOpacity = 0.95;
-const step = 0.05;
-
-function toMinutes(t) {
-  const [h, m] = t.split(":").map(Number);
-  return h * 60 + m;
+function read(k,d){try{return localStorage.getItem(k)??d}catch{return d}}
+function save(k,v){try{localStorage.setItem(k,v)}catch{}}
+let zone=Object.hasOwn(zones,read('zone',''))?read('zone',''):'Нью-Йорк';
+let transparency=Math.min(85,Math.max(0,Number(read('fade',0))||0));
+function fmt(t,z=zone,date=false){
+ return new Intl.DateTimeFormat('ru-RU',{timeZone:zones[z],hour:'2-digit',minute:'2-digit',hourCycle:'h23',...(date?{day:'2-digit',month:'2-digit'}:{})}).format(t);
 }
-
-function getNowMinutes() {
-  const now = new Date();
-  return now.getHours() * 60 + now.getMinutes();
+function info(title,body){
+ $('#infoTitle').textContent=title;$('#infoBody').textContent=body;$('dialog').showModal();
 }
-
-function getSortedEventsWithOriginalIndex() {
-  return events
-    .map((event, index) => ({
-      ...event,
-      originalIndex: index,
-      minutes: toMinutes(event.time)
-    }))
-    .sort((a, b) => a.minutes - b.minutes);
+let hostingTime;
+$('#timers').onclick=()=>info('Фоновые проверки',[
+ 'Здесь показано расписание. Кнопка открывает справку и не отправляет запросы на серверы.',
+ 'Vultr · Публикация архива\nКаждые 5 минут с начала часа. Если готов новый выпуск, сервер проверяет и публикует его.',
+ 'Vultr · Отчёт Win7 и входящий ZIP\nНа 2-й, 7-й, 12-й минуте и далее каждые 5 минут. Для нового ZIP сервер сверяет размер и SHA-256 с ready.json.',
+ 'Vultr · Контроль публикации\nНа 8-й, 23-й, 38-й и 53-й минуте каждого часа. Отчёт, загрузка и публикация дают три отдельных сигнала Healthchecks.',
+ 'Debian · Мониторинг\nКаждые 5 минут запускается kis-monitor. Пять ежедневных проверок свежести баз показаны в основном списке.',
+ 'Старый FTP · '+fmt(hostingTime)+' ('+zone+')\nПо данным планировщика от 25.12.2026 задание 4_KIS to hosting было включено. Текущее состояние неизвестно.'
+].join('\n\n'));
+let last='', focusKey='';
+for(const name of Object.keys(zones)){
+ const b=document.createElement('button');b.textContent=name;
+ b.onclick=()=>{zone=name;save('zone',zone);render()};$('nav').append(b);
 }
-
-function getCurrentOriginalIndex(nowMinutes) {
-  const sortedEvents = getSortedEventsWithOriginalIndex();
-
-  for (let i = 0; i < sortedEvents.length; i++) {
-    const current = sortedEvents[i];
-    const next = sortedEvents[i + 1];
-
-    if (next) {
-      if (nowMinutes >= current.minutes && nowMinutes < next.minutes) {
-        return current.originalIndex;
-      }
-    } else {
-      if (nowMinutes >= current.minutes && nowMinutes < current.minutes + 2) {
-        return current.originalIndex;
-      }
-    }
+function render(){
+ const now=Date.now(),base=Math.floor(now/day)*day;
+ const clock=fmt(now);
+ const key=zone+Math.floor(now/60000);
+ if(last===key)return;
+ last=key;
+ $('#clock').textContent=clock;
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.textContent===zone);
+ const times=events.map(([s])=>base+Date.parse('1970-01-01T'+s+':00Z'));
+ if(now>=times.at(-1)+60000)times.forEach((t,i)=>times[i]=t+day);
+ hostingTime=times[0]+220*60000;
+ const idx=times.findIndex(t=>t+60000>now);
+ const mins=Math.ceil((times[idx]-now)/60000);
+ $('#up').textContent=fmt(times[idx])+'  ·  '+events[idx][2];
+ $('#count').textContent=mins>0?'Через '+(mins>=60?Math.floor(mins/60)+' ч ':'')+mins%60+' мин':'Сейчас по плану';
+ $('#date').textContent=zone+'  ·  '+fmt(times[0],zone,true).slice(0,5)+'   /   Выбери этап для подробностей';
+ const list=$('#list');list.replaceChildren();
+ let focusRow;
+ events.forEach(([,host,label,desc,tag],i)=>{
+  const row=document.createElement('button'),t=times[i];
+  row.className='row '+(tag==='каждые 15 мин'?'report':host==='Win7'?'win':'')+(i<idx?' past':i===idx?' next':'');
+  row.innerHTML='<strong>'+fmt(t)+'</strong><i></i><b>'+host+'</b><span>'+label+'</span>'+(tag?'<small>'+tag+'</small>':'');
+  row.onclick=()=>info(label,Object.keys(zones).map(z=>z+' '+fmt(t,z,true)).join(' · ')+'. '+desc);
+  list.append(row);
+  if(i===idx)focusRow=row;
+  if(i===6){
+   const phases=[
+    [11,'Перенос старых баз из Out в Previous','После распаковки и проверки нового выпуска на любой из пяти проверок','Debian сначала проверяет новый комплект вне Out. Затем переносит старые каталоги в Previous и запрашивает сканирование Out. Если подходящего обновления нет, оба этапа пропускаются.'],
+    [21,'Перенос новых баз из Stage в Out','Через 10 минут после подтверждения пустого индекса Syncthing','Отсчёт начинается после подтверждения пустого локального индекса. Debian переносит подготовленные каталоги в Out, index последним. После проверки файлов и локального индекса, обновления LastGood и финальной сверки с Out скрипт удаляет Previous.']
+   ];
+   for(const [phaseIndex,[offset,name,when,detail]] of phases.entries()){
+    const estimates=times.slice(i).map(start=>fmt(start+offset*60000));
+    $('#stepTime'+(phaseIndex+1)).textContent='(≈'+estimates[0]+')';
+    const item=document.createElement('button');
+    item.className='row transfer';
+    item.innerHTML='<strong>≈'+estimates[0]+'</strong><i></i><b>Debian</b><span>'+name+'</span>';
+    item.onclick=()=>info(name,'Время на шкале рассчитано для первой попытки. '+when+'. '+detail+' Ориентиры для пяти запусков ('+zone+') — '+estimates.join(', ')+'. Для первого выпуска загрузка с проверками заняла 10 мин 36 с. Для расчёта взяты 11 минут подготовки и 10 минут паузы. Фактическое время зависит от загрузки, распаковки и сканирования.');
+    list.append(item);
+   }
   }
-
-  return -1;
+ });
+ if(focusKey!==zone+times[idx]){focusKey=zone+times[idx];focusRow.scrollIntoView({block:'nearest'});}
 }
-
-function render() {
-  const now = getNowMinutes();
-  const currentIndex = getCurrentOriginalIndex(now);
-
-  list.innerHTML = "";
-
-  events.forEach((event, index) => {
-    const row = document.createElement("div");
-    const placeClass = event.place === "UUde" ? "uude" : "nyc";
-
-    let stateClass = "future";
-
-    if (currentIndex !== -1) {
-      if (index < currentIndex) stateClass = "done";
-      if (index === currentIndex) stateClass = "current";
-    }
-
-    row.className = `row ${placeClass} ${stateClass}`;
-
-    row.innerHTML = `
-      <div class="time">${event.time}</div>
-      <div class="label ${placeClass}">${event.place}</div>
-      <div class="text">${event.text}</div>
-    `;
-
-    list.appendChild(row);
-  });
+function fade(){
+ $('main').style.setProperty('--alpha',1-transparency/100);
+ $('#hint').textContent='Колесо · прозрачность фона '+transparency+'%';
 }
-
-function applyOpacity() {
-  inner.style.background = `rgba(10, 10, 10, ${opacity})`;
-  hint.innerText = `Колесо мыши: прозрачность ${Math.round(opacity * 100)}%`;
-}
-
-widget.addEventListener("wheel", function (e) {
-  e.preventDefault();
-
-  if (e.deltaY < 0) {
-    opacity = Math.min(maxOpacity, opacity + step);
-  } else {
-    opacity = Math.max(minOpacity, opacity - step);
-  }
-
-  applyOpacity();
-}, { passive: false });
-
-applyOpacity();
-render();
-setInterval(render, 5000);
+window.addEventListener('wheel',e=>{
+ if(e.ctrlKey||$('dialog').open||!e.deltaY)return;
+ const s=$('section');
+ if(s.contains(e.target)&&s.scrollHeight>s.clientHeight&&!e.shiftKey)return;
+ e.preventDefault();transparency=Math.max(0,Math.min(85,transparency+Math.sign(e.deltaY)*5));
+ save('fade',transparency);fade();
+},{passive:false});
+fade();render();setInterval(render,1000);
 </script>
-
-</body>
 </html>
