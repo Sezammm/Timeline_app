@@ -1,6 +1,15 @@
 # KIS Update Timeline
 
-A Windows desktop widget for following a daily antivirus database distribution schedule across Ulan-Ude and New York. One executable covers both standard and daylight saving time.
+**English** · [Русский](README.ru.md) · [Changelog](CHANGELOG.md)
+
+[![Release](https://img.shields.io/github/v/release/Sezammm/Timeline_app?color=23836d&label=Release)](https://github.com/Sezammm/Timeline_app/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Sezammm/Timeline_app/total?color=356cb5&label=Downloads)](https://github.com/Sezammm/Timeline_app/releases)
+![Windows x64](https://img.shields.io/badge/Windows-x64-146bc4)
+![Rust](https://img.shields.io/badge/Rust-MSVC-b35429)
+![Tauri 2](https://img.shields.io/badge/Tauri-2-16718a)
+[![MIT](https://img.shields.io/badge/License-MIT-596477)](LICENSE)
+
+KIS Update Timeline shows when Kaspersky database updates are due on Windows and Debian. Choose New York, Ulan-Ude or UTC to see the next event and the time remaining. One executable covers both standard and daylight saving time.
 
 [Download v2.0.0](https://github.com/Sezammm/Timeline_app/releases/tag/v2.0.0) · [Release notes](docs/releases/v2.0.0.md) · [Original seasonal editions](https://github.com/Sezammm/Timeline_app/releases/tag/v1.0.0)
 
@@ -34,7 +43,7 @@ The 13 rows combine 11 scheduled entries and two estimates. Times below are in N
 
 Debian prepares and verifies a new release outside `Out`. It moves the old directories to `Previous`, waits for Syncthing to confirm an empty local index, then waits another ten minutes before moving the new directories from `Stage` into `Out`. A final check against `LastGood` precedes removal of `Previous`.
 
-The widget estimates these moves at about 11 and 21 minutes after the first scheduled check. A later successful check shifts both times. Select either teal row for all five estimates. Unchanged databases skip the replacement.
+The widget estimates these moves at about 11 and 21 minutes after the first scheduled check. A later successful check shifts both times. Select either teal row for all five estimates. For example, if the second check at 15:15 EST finds the update, the estimates shift to 15:26 and 15:36 EST. If the databases have not changed, both moves are skipped.
 
 ## Verify the downloaded executable
 
@@ -63,4 +72,4 @@ node .\scripts\Build-KIS-v2.cjs "E:\GitHub\Timeline-app\Builds\version-2.0"
 
 For a development preview run `npm.cmd run tauri dev`. The active interface and UTC schedule live in `src/index.html`. Window settings live in `src-tauri/tauri.conf.json` and tray behavior in `src-tauri/src/main.rs`. For the historical build script and seasonal presets, use the [v1.0.0 source tree](https://github.com/Sezammm/Timeline_app/tree/v1.0.0).
 
-Maintained by [Sezammm](https://github.com/Sezammm).
+[MIT License](LICENSE) · Maintained by [Sezammm](https://github.com/Sezammm).
