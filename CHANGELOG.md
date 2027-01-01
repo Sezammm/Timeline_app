@@ -2,8 +2,10 @@
 
 [English guide](README.md) · [Руководство на русском](README.ru.md)
 
-## Unreleased
+## [2.1.0](docs/releases/v2.1.0.md)
 
+- Added Debian time, next-day markers, a searchable script directory and collapsible maintenance details.
+- Updated archive checks, conditional early SFTP, fallback delivery and transfer estimates.
 - Added a Russian guide, language links, status badges and this changelog.
 - Added the [MIT license](LICENSE) to the repository.
 
